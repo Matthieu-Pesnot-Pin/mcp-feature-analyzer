@@ -23,6 +23,7 @@ const EXTRA_NAMES: Record<string, BundledLanguage> = {
   exs: 'elixir',
   makefile: 'make',
   dockerfile: 'dockerfile',
+  'blade.php': 'blade',
 }
 
 const NAMES = new Map<string, BundledLanguage>()
@@ -31,12 +32,18 @@ for (const info of bundledLanguagesInfo) {
 }
 for (const [name, lang] of Object.entries(EXTRA_NAMES)) NAMES.set(name, lang)
 
-/** Langage Shiki d'un fichier, d'après son extension ou son nom ; null quand aucun ne correspond. */
+/**
+ * Langage Shiki d'un fichier, d'après son extension ou son nom ; null quand
+ * aucun ne correspond. Une extension composée (`blade.php`) l'emporte sur sa
+ * dernière partie (`php`).
+ */
 export function languageOf(path: string): BundledLanguage | null {
   const name = path.slice(path.lastIndexOf('/') + 1).toLowerCase()
-  const dot = name.lastIndexOf('.')
-  const extension = dot === -1 ? name : name.slice(dot + 1)
-  return NAMES.get(extension) ?? NAMES.get(name) ?? null
+  for (let dot = name.indexOf('.'); dot !== -1; dot = name.indexOf('.', dot + 1)) {
+    const lang = NAMES.get(name.slice(dot + 1))
+    if (lang) return lang
+  }
+  return NAMES.get(name) ?? null
 }
 
 /** Découpe un texte en lignes de jetons colorés. */
