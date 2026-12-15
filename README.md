@@ -411,6 +411,7 @@ La GUI montre le code des dépôts analysés et ses retours sont lus par l'agent
 - Le worker écoute sur `127.0.0.1` uniquement (`GUI_LISTEN_HOST`). L'accès depuis un autre poste passe par le proxy ou le gateway manager et leur authentification ; tous deux relaient vers `localhost:<port>`.
 - L'en-tête `Host` doit désigner la boucle locale : une page tierce qui fait pointer son propre domaine vers `127.0.0.1` est refusée (`403`).
 - Une requête de modification venant d'un autre site est refusée (`403`) : `Sec-Fetch-Site` doit valoir `same-origin` ou `none` et, en son absence, l'hôte de l'`Origin` doit être la machine ou le proxy. Une page web ouverte dans le navigateur ne peut pas soumettre de revue à la place du relecteur.
+- La page porte sa propre `Content-Security-Policy`, que le proxy et le gateway manager conservent : scripts, requêtes et images limités à sa propre origine (images `data:` admises), aucun script en ligne. `'wasm-unsafe-eval'` y autorise WebAssembly, utilisé par la coloration syntaxique, sans autoriser `eval`.
 
 ---
 

@@ -522,6 +522,14 @@ async function markReviewed(reviewed: boolean, headers: Record<string, string>) 
   );
 }
 
+test("the page carries its own CSP, which allows WebAssembly but neither eval nor inline scripts", async () => {
+  const response = await fetch(`${baseUrl}/`);
+  assert.equal(response.status, 200);
+  const csp = response.headers.get("content-security-policy") ?? "";
+  const scriptSrc = csp.split("; ").find((directive) => directive.startsWith("script-src "));
+  assert.equal(scriptSrc, "script-src 'self' 'wasm-unsafe-eval'");
+});
+
 test("a modification sent from another site is refused", async () => {
   const bySecFetch = await markReviewed(true, { Origin: "http://localhost:3000", "Sec-Fetch-Site": "cross-site" });
   assert.equal(bySecFetch.status, 403);

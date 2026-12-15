@@ -116,6 +116,23 @@ const parentCheckInterval = setInterval(() => {
   }
 }, 2000);
 
+/**
+ * Politique de la page de la GUI : scripts, styles et requêtes limités à sa propre
+ * origine. `'wasm-unsafe-eval'` autorise la compilation de WebAssembly, dont dépend
+ * le moteur de coloration syntaxique, sans autoriser `eval`.
+ */
+const GUI_PAGE_CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'wasm-unsafe-eval'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data:",
+  "font-src 'self' data:",
+  "connect-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join("; ");
+
 const app = new Hono();
 
 // Contrôle de l'hôte appelé et des requêtes de modification, avant toute route.
@@ -459,7 +476,7 @@ app.get("/*", (c, next) => {
   // GUI est servie à la racine : même règle.
   const baseHref = isStandalone || c.req.query("__direct") === "1" ? "/" : getHtmlBaseHref(effectiveAppPath);
   const html = fs.readFileSync(indexPath, "utf8").replace("<head>", `<head>\n    <base href="${baseHref}" />`);
-  return c.html(html);
+  return c.html(html, 200, { "Content-Security-Policy": GUI_PAGE_CSP });
 });
 
 /**
