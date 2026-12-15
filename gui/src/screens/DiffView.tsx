@@ -601,7 +601,7 @@ export function DiffView({
           <span className="diff-marker">›</span>
           <CodeText
             text={row.text}
-            tokens={syntax.status === 'ready' ? syntax.suggestion(row.entry.finding.suggestion ?? '')[row.index] : undefined}
+            tokens={syntax.status === 'ready' ? syntax.file.suggestion(row.entry.finding.suggestion ?? '', row.entry.startLine)[row.index] : undefined}
             suffix={<FoldEllipsis fold={fold} />}
           />
         </div>

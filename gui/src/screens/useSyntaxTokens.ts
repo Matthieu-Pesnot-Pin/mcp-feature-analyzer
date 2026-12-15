@@ -1,16 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { FileDiff } from '@shared/schemas/diff.schema'
-import { splitLines } from '@shared/text'
-import { languageOf, loadTokenizer, tokenizeFile, type FileTokens, type ThemedToken, type Tokenizer } from '../utils/syntax'
+import { tokenizeFile, type FileTokens } from '@shared/file-tokens'
+import { languageOf, loadTokenizer, type ThemedToken, type Tokenizer } from '../utils/syntax'
 
 export type SyntaxState =
   | { status: 'none' }
-  | {
-      status: 'ready'
-      file: FileTokens
-      /** Lignes colorées d'un correctif proposé. */
-      suggestion: (text: string) => ThemedToken[][]
-    }
+  | { status: 'ready'; file: FileTokens<ThemedToken> }
   | { status: 'error'; message: string }
 
 type Loaded = { lang: string; tokenizer: Tokenizer } | { lang: string; error: string }
@@ -43,14 +38,16 @@ export function useSyntaxTokens(fileDiff: FileDiff): SyntaxState {
     if (current !== null && 'error' in current) return { status: 'error', message: current.error }
     if (tokenizer === null) return { status: 'none' }
     const cache = new Map<string, ThemedToken[][]>()
-    const suggestion = (text: string) => {
-      let tokens = cache.get(text)
+    const file = tokenizeFile(fileDiff, tokenizer)
+    const suggestion = (text: string, startLine: number) => {
+      const key = `${startLine}:${text}`
+      let tokens = cache.get(key)
       if (!tokens) {
-        tokens = tokenizer(splitLines(text))
-        cache.set(text, tokens)
+        tokens = file.suggestion(text, startLine)
+        cache.set(key, tokens)
       }
       return tokens
     }
-    return { status: 'ready', file: tokenizeFile(fileDiff, tokenizer), suggestion }
+    return { status: 'ready', file: { ...file, suggestion } }
   }, [current, tokenizer, fileDiff])
 }
