@@ -203,9 +203,9 @@ function ZenBar({ analysis, file, menus }: { analysis: Analysis; file: FileEntry
 /**
  * Écran Revue : fichiers à gauche, diff du fichier `path` au centre avec les
  * correctifs proposés à leur place, constats et remarques dans la colonne de droite.
- * En mode zen : une seule barre en haut, le diff sur toute la largeur, le rail
- * des repères à droite et, flottant en bas, la saisie d'une remarque ouverte et
- * les actions sur le fichier.
+ * En mode zen : une seule barre en haut, le niveau de relecture du fichier et sa
+ * raison dessous, le diff sur toute la largeur, le rail des repères à droite et,
+ * flottant en bas, la saisie d'une remarque ouverte et les actions sur le fichier.
  */
 export function ReviewScreen({ analysis, path, line }: { analysis: Analysis; path: string | null; line: number | null }) {
   const diff = useAnalysisStore((state) => state.diff)
@@ -413,6 +413,7 @@ export function ReviewScreen({ analysis, path, line }: { analysis: Analysis; pat
             />
           }
         />
+        <ClassificationBar file={file} />
         <div className="zen-main">
           <div className="review-body" ref={bodyRef}>
             {center(file, true)}

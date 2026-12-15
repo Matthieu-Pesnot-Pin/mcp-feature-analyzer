@@ -2554,6 +2554,10 @@ a.round-chain-item:hover {
   background: var(--brand-bg);
 }
 
+.zen .classification-bar {
+  padding-right: 16px;
+}
+
 .zen-main {
   position: relative;
   display: flex;
